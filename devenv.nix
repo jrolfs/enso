@@ -148,6 +148,9 @@ in
       gtar
       gnutar
 
+      # The scripts in scripts/enso/ read surfer.json and mozinfo.json.
+      jq
+
       # macOS ships BSD patch, which lacks --no-backup-if-mismatch and differs
       # in fuzzy-matching behaviour from what the vendor-branch script expects.
       gnupatch
@@ -203,6 +206,24 @@ in
     ]
     ++ optional stdenv.hostPlatform.isx86 nasm
     ++ optional (!stdenv.hostPlatform.isMusl) jemalloc;
+
+  scripts =
+    lib.mapAttrs'
+      (
+        name: description:
+        lib.nameValuePair "enso-${name}" {
+          inherit description;
+          exec = ''exec bash "$DEVENV_ROOT/scripts/enso/${name}.sh" "$@"'';
+        }
+      )
+      {
+        setup = "Prepare a fresh clone, or catch up after pulling";
+        build = "Build the browser; arguments go to mach build";
+        run = "Run the built browser; arguments go to mach run";
+        sync-zen = "Squash-merge Zen upstream, leaving it uncommitted";
+        sync-glide = "Move the Glide submodule to a ref: enso-sync-glide <ref>";
+        integrate = "Regenerate the merged patches after a sync";
+      };
 
   env = {
     # Without these the wrong cc from buildStdenv is picked up.

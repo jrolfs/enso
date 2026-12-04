@@ -97,4 +97,4 @@ if [ -n "$remaining" ]; then
 fi
 
 echo
-echo "next: bash scripts/enso/integrate.sh, build, then git commit"
+echo "next: enso-integrate, enso-build, then git commit"
